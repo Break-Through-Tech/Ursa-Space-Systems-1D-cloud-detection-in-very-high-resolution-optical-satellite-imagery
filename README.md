@@ -66,7 +66,7 @@ This runs HOT and both HSV methods. The dark-channel prior is run with [`noteboo
 
 ### 4. Run Cloud-Adapter (Colab GPU)
 
-Open the [Cloud-Adapter HRC-WHU notebook in Colab](https://colab.research.google.com/drive/1arhVOTe_zwg_0YTPH7AJ3LoSXU1UiAfp?usp=sharing) (source: [`notebooks/Cloud_Adapter_HRC_WHU_benchmark.ipynb`](notebooks/Cloud_Adapter_HRC_WHU_benchmark.ipynb)) with a GPU runtime. It:
+Open the [Cloud-Adapter HRC-WHU notebook in Colab](https://colab.research.google.com/github/Break-Through-Tech/Ursa-Space-Systems-1D-cloud-detection-in-very-high-resolution-optical-satellite-imagery/blob/main/notebooks/Cloud_Adapter_HRC_WHU_benchmark.ipynb). It loads straight from this public repository (source: [`notebooks/Cloud_Adapter_HRC_WHU_benchmark.ipynb`](notebooks/Cloud_Adapter_HRC_WHU_benchmark.ipynb)), so no Google Drive copy is needed. Sign in to Google, then choose **Runtime > Change runtime type** and select a GPU (a free T4 is enough) before running all cells. The notebook:
 
 1. installs MMSegmentation, MMCV and the other dependencies into a separate Python 3.10 environment;
 2. downloads the ~1.32 GB checkpoint;
