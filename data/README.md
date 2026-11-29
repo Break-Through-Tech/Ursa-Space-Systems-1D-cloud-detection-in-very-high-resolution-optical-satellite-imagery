@@ -75,6 +75,14 @@ starting a review session and push the annotation changes afterward. This keeps
 review work in the repository, avoids Drive access and re-uploading large TIFFs,
 and lets each person resume their annotations after reopening VS Code.
 
+**Second reviewers.** The evaluation set uses one reference reviewer's annotations
+(`reviewer1` by default). Other reviewers' folders under `annotations/` are ignored by
+[`prepare_reviewed_eval.py`](../notebooks/prepare_reviewed_eval.py), so a second reviewer
+can annotate the same patches without changing the benchmark. Every reviewer starts from
+the same automatic candidate mask, not from another reviewer's corrections. To build the
+set from a different reviewer's labels, pass `--reference-reviewer <reviewer_id>`; doing
+so changes the reference labels, so all methods must then be re-scored.
+
 The coordinator needs local copies of the raw TIFFs to generate patches.
 Reviewers only need the committed patch bundle and code; they do not need the
 source TIFFs. Ensure all reviewers use the same generated patch bundle and

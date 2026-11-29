@@ -16,6 +16,11 @@ from PIL import Image
 
 LABEL_VALUES = {0, 1, 255}
 
+# Annotations from this reviewer (the folder name under annotations/) form the reference labels.
+# Other reviewers' annotations are ignored when building the evaluation set, so a second
+# reviewer can annotate the same patches without changing the benchmark.
+DEFAULT_REFERENCE_REVIEWER = "reviewer1"
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -32,8 +37,9 @@ def prepare_reviewed_eval(
     output_root: str | Path,
     seed: int = 42,
     test_fraction: float = 0.25,
+    reference_reviewer: str = DEFAULT_REFERENCE_REVIEWER,
 ) -> Path:
-    """Stage reviewed RGB/mask pairs with parent tiles kept in one split."""
+    """Stage reviewed RGB/mask pairs from one reference reviewer, with parent tiles kept in one split."""
     review_root = Path(review_root).resolve()
     output_root = Path(output_root).resolve()
     if not 0 < test_fraction < 1:
@@ -51,10 +57,20 @@ def prepare_reviewed_eval(
         raise ValueError("Patch manifest contains missing or duplicate IDs")
 
     reviews_by_id: dict[str, tuple[Path, dict[str, Any]]] = {}
-    review_files = sorted((review_root / "annotations").glob("*/**/*_review.json"))
+    annotations_root = review_root / "annotations"
+    reviewer_ids = (
+        sorted(path.name for path in annotations_root.iterdir() if path.is_dir())
+        if annotations_root.is_dir() else []
+    )
+    if reference_reviewer not in reviewer_ids:
+        raise FileNotFoundError(
+            f"No annotations from reference reviewer {reference_reviewer!r} under "
+            f"{annotations_root}; reviewers found: {reviewer_ids or 'none'}"
+        )
+    review_files = sorted((annotations_root / reference_reviewer).glob("**/*_review.json"))
     if not review_files:
         raise FileNotFoundError(
-            f"No review records found under {review_root / 'annotations'}"
+            f"No review records found for {reference_reviewer!r} under {annotations_root}"
         )
     for review_path in review_files:
         review = json.loads(review_path.read_text(encoding="utf-8"))
@@ -199,14 +215,17 @@ def prepare_reviewed_eval(
 
     split_info = {
         "source": _repo_relative(review_root),
+        "reference_reviewer": reference_reviewer,
+        "other_reviewers": [name for name in reviewer_ids if name != reference_reviewer],
         "seed": seed,
         "test_fraction_per_event": test_fraction,
         "split_group": "event_id + tile_id",
         "assignment": "deterministic shuffled tile groups, stratified by event",
         "review_status_required": "reviewed",
         "annotation_policy": (
-            "One reviewed annotation per patch; this does not establish "
-            "inter-reviewer agreement."
+            "One reference annotation per patch, from the reference reviewer. Other "
+            "reviewers' annotations are not used to build the evaluation set. Building "
+            "it does not measure inter-reviewer agreement."
         ),
         "patch_counts": {
             split: len(expected_ids[split]) for split in ("dev", "test")
@@ -250,6 +269,12 @@ def main() -> None:
         type=Path,
         default=Path("outputs/reviewed_eval_set"),
     )
+    parser.add_argument(
+        "--reference-reviewer",
+        default=DEFAULT_REFERENCE_REVIEWER,
+        help="Reviewer folder under annotations/ whose labels are the reference "
+             f"(default: {DEFAULT_REFERENCE_REVIEWER}).",
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--test-fraction", type=float, default=0.25)
     args = parser.parse_args()
@@ -258,6 +283,7 @@ def main() -> None:
         args.output_root,
         seed=args.seed,
         test_fraction=args.test_fraction,
+        reference_reviewer=args.reference_reviewer,
     )
     print(f"Prepared reviewed evaluation data at {output_root}")
 
