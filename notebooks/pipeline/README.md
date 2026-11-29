@@ -1,93 +1,109 @@
-# Reviewed-patch cloud benchmark
+# Cloud-detection pipeline
 
-The classical runner includes fixed HSV, Otsu HSV, and the HOT-style
-`blue - 0.5 * red` RGB score. HOT's threshold is selected on the development
-split by pooled-pixel F1, then frozen before the test split is evaluated.
+The code that produced the benchmark results. For the results themselves see
+[`Final_Benchmark.ipynb`](../Final_Benchmark.ipynb); for how the reviewed patches were
+built see [`Data_and_Reference_Set.ipynb`](../Data_and_Reference_Set.ipynb). All commands
+below run from the repository root.
 
-The pretrained comparison uses
-[Burdenthrive/cloud-detection-segformer-mit_b4-RGB](https://huggingface.co/Burdenthrive/cloud-detection-segformer-mit_b4-RGB),
-a 4-class RGB SegFormer fine-tuned on CloudSEN12Plus. It uses RGB divided by
-255, predicts 512-pixel windows, and maps the thick- and thin-cloud class
-probabilities to cloud with a fixed 0.5 threshold. Cloud shadow is treated as
-non-cloud to match the binary reference labels. The runner downloads the pinned
-checkpoint (about 738 MB) to the Hugging Face cache on first use; it does not
-execute model code from the Hub.
+## Layout
 
-From the repository root, install the model dependencies and prepare the
-reviewed patches:
+| Path | Role |
+|---|---|
+| `base.py` | `CloudDetector` interface: `predict(features, valid_mask)` returns a 0/1 mask |
+| `methods/` | The classical detectors: `hot.py`, `dark_channel.py`, `hsv_threshold.py`, `hsv_otsu.py` |
+| `evaluate_hsv.py` | Shared evaluation code used by every runner: patch loading, scoring (`score_prediction`, `metrics_from_counts`), comparison images. Also runs the two HSV methods |
+| `evaluate_hot.py` | Runs HOT, fixed HSV and Otsu HSV on dev and test |
+| `evaluate_dark_channel.py` | Dark-channel prior: dev sweep, then one frozen test run |
+| `evaluate_pretrained_cloud.py` | SegFormer (CloudSEN12Plus) |
+| `evaluate_cloud_adapter_pilot.py` | Cloud-Adapter (HRC_WHU). The filename keeps its original "pilot" name; it now runs the full benchmark |
+| `engineered_features.py` | Exploration only (see below); not used by the benchmark |
+
+Only the four classical methods implement `CloudDetector`. The two pretrained models
+have their own runners.
+
+## Setup
 
 ```bash
 python -m pip install -r requirements.txt
-python notebooks/prepare_reviewed_eval.py
+python notebooks/prepare_reviewed_eval.py      # builds outputs/reviewed_eval_set/ (dev and test)
 ```
 
-Run the classical and pretrained comparisons:
+Every runner reads `outputs/reviewed_eval_set/{dev,test}/` and scores on the pixels the
+reviewer labeled 0 or 1; pixels labeled 255 (ignore) are excluded. Pooled metrics sum
+the pixel counts over all patches in a split before computing precision, recall, F1
+and IoU. Dev is used for threshold selection only; test is run once with the frozen
+settings.
+
+## Running the methods
+
+**HOT and the HSV methods.** HOT's threshold is chosen on dev by pooled F1 (swept from
+-0.25 to 0.5), then frozen. The HSV methods have no tuned parameters.
 
 ```bash
 PYTHONPATH=notebooks python -m pipeline.evaluate_hot \
   --eval-root outputs/reviewed_eval_set \
   --out-root outputs/hot_reviewed_benchmark \
   --label-status human_reviewed_single_reviewer
+```
 
+**Dark-channel prior.** This runner has no command-line entry point; call the functions.
+The window size (3, 7, 15, 31) and threshold are chosen on dev, then applied to test.
+
+```bash
+PYTHONPATH=notebooks python -c "
+from pipeline.evaluate_dark_channel import sweep_dev, evaluate_test
+root, out, status = 'outputs/reviewed_eval_set', 'outputs/dark_channel_benchmark', 'human_reviewed_single_reviewer'
+config, _ = sweep_dev(root, out, status)
+evaluate_test(root, out, status, config['patch_size'], config['threshold'])"
+```
+
+**SegFormer** ([Burdenthrive/cloud-detection-segformer-mit_b4-RGB](https://huggingface.co/Burdenthrive/cloud-detection-segformer-mit_b4-RGB),
+a 4-class RGB model fine-tuned on Sentinel-2 CloudSEN12Plus). It uses RGB divided by 255,
+predicts 512-pixel windows, and sums the thick- and thin-cloud probabilities against a
+fixed 0.5 threshold. Cloud shadow counts as non-cloud, to match the binary labels. The
+runner downloads the pinned checkpoint (about 738 MB) to the Hugging Face cache and does
+not execute code from the Hub.
+
+```bash
 PYTHONPATH=notebooks python -m pipeline.evaluate_pretrained_cloud \
   --eval-root outputs/reviewed_eval_set \
   --out-root outputs/pretrained_cloud_benchmark \
-  --split both \
-  --label-status human_reviewed_single_reviewer
+  --split both
 ```
 
-Outputs include pooled and per-patch metrics, masks, comparison images, and
-the selected HOT threshold/model metadata. Treat results as preliminary: the
-reference set has one reviewer, the development/test split is tile-grouped
-but both splits contain the same two events, and the pretrained model was
-trained on lower-resolution Sentinel-2 RGB imagery rather than Maxar VHR.
+**Cloud-Adapter** ([checkpoint](https://huggingface.co/XavierJiezou/cloud-adapter-models), binary
+HRC_WHU). It needs the official custom MMSegmentation code, compiled MMCV operators and a
+GPU, so it runs in its own environment, set up by
+[`Cloud_Adapter_HRC_WHU_benchmark.ipynb`](../Cloud_Adapter_HRC_WHU_benchmark.ipynb) (Colab).
+Each 1024 x 1024 patch is split into sixteen native-resolution 256 x 256 crops to match
+the checkpoint's training size. The runner overrides the published 512-pixel inference
+config to 256, which the checkpoint's learned position embeddings require, and passes
+uint8 BGR through MMSegmentation's own mean/std preprocessing, not the demo's per-image
+min-max scaling. The checkpoint (about 1.32 GB) and the Cloud-Adapter code are pinned to
+fixed revisions in the notebook. On Apple MPS it needs `PYTORCH_ENABLE_MPS_FALLBACK=1`.
+`--pilot` limits the run to the original three dev patches.
 
-## Closer-resolution pretrained checkpoint pilot
+## Outputs
 
-[`../Cloud_Adapter_HRC_WHU_benchmark.ipynb`](../Cloud_Adapter_HRC_WHU_benchmark.ipynb)
-contains a Colab setup option for the Cloud-Adapter binary checkpoint trained
-on HRC_WHU Google Earth RGB imagery (reported 0.5–15 m). The runner was also
-executed locally on Apple MPS. It evaluates three fixed dev patches only. Each
-1024 × 1024 patch is tiled into sixteen native-resolution 256 × 256 crops to
-match the checkpoint's training crop size. The published inference config
-specified 512 pixels, which caused the checkpoint's learned positional
-embeddings to be skipped; the runner overrides the backbone and preprocessor
-input sizes to 256, matching the official HRC training config. It supplies
-uint8 BGR values to the MMSegmentation test step, which converts them to RGB
-and applies mean `[123.675, 116.28, 103.53]` and std
-`[58.395, 57.12, 57.375]`. This differs from the Cloud-Adapter demo's global
-min-max scaling.
+Each runner writes, for each split, `metrics_per_image.csv` (tp/fp/fn/tn and metrics per
+patch, with `predict_seconds`), `metrics_summary.csv` (pooled), and per-patch masks and
+comparison images. Dev runs also save the selected configuration and the sweep tables;
+the pretrained runners save `run_metadata.json` with the model revision and device.
+The CSV and JSON files are tracked in git. Which mask and comparison images are tracked
+varies by folder (see `.gitignore`), so re-running a runner regenerates any that are missing.
 
-The Cloud-Adapter checkpoint is about 1.32 GB and requires the official custom
-MMSegmentation modules and compiled MMCV operators, so this pilot is not
-included in the lightweight local benchmark dependencies. On this Mac, MPS
-inference required `PYTORCH_ENABLE_MPS_FALLBACK=1` for the unsupported bicubic
-interpolation operation.
-The checkpoint is from Hugging Face repository
-`XavierJiezou/cloud-adapter-models`, pinned to revision
-`cf76783e0696f014e251f71d1b42f74b9bf0f0f6`.
+## Feature engineering for exploration
 
-The same three-patch dev subset produced these pooled-pixel F1/IoU results:
+`engineered_features.py` builds the seven-channel features (R, G, B, brightness,
+saturation, NIR, NDVI) for the nine Helene tiles that the exploratory analysis in
+`Data_and_Reference_Set.ipynb` uses. It is the earlier pipeline (10% bilinear
+downsampling, percentile winsorization) and is separate from the reviewed-patch
+benchmark above. The benchmark methods get their features from the RGB patches
+(`features_from_rgb` in `evaluate_hsv.py`), with the NIR and NDVI channels left as
+placeholders.
 
-| Method | Clear Brazil | Helene, ~4% cloud | Helene, ~76% cloud | Pooled |
-|---|---:|---:|---:|---:|
-| HOT RGB | 0.000 / 0.000 | 0.377 / 0.232 | 0.947 / 0.900 | 0.928 / 0.866 |
-| Dark-channel prior (31 px, 0.35) | n/a / n/a | 0.648 / 0.479 | 0.944 / 0.894 | 0.932 / 0.873 |
-| HSV fixed (V=0.70, S=0.20) | n/a / n/a | 0.001 / 0.001 | 0.864 / 0.761 | 0.838 / 0.722 |
-| HSV Otsu (S=0.20) | 0.000 / 0.000 | 0.216 / 0.121 | 0.907 / 0.830 | 0.760 / 0.613 |
-| CloudSEN12Plus SegFormer | undefined | 0.565 / 0.394 | 0.946 / 0.897 | 0.914 / 0.842 |
-| Cloud-Adapter HRC_WHU | 0.000 / 0.000 | 0.777 / 0.635 | 0.963 / 0.929 | 0.954 / 0.912 |
+## Limitations
 
-`n/a` means F1/IoU are undefined because both the reference and prediction
-contain zero cloud pixels. HOT (threshold 0.225) and dark-channel parameters
-(31-pixel window, threshold 0.35) were selected on the full 30-patch dev set,
-which includes these three patches. Treat these pooled-pixel scores as an
-exploratory dev comparison, not a held-out estimate; labels are from the
-initial single-reviewer pass. The Markdown comparison and per-method visual
-panels are in `outputs/cloud_adapter_hrc_whu_pilot/dev_comparison.md`.
-
-HRC_WHU is closer to Maxar in resolution and shares RGB binary cloud
-segmentation as the task, but it is Google Earth imagery and is not an exact
-sensor/domain match; the much finer Maxar pixels also change the ground area
-represented by each 256-pixel crop. The original Cloud-Adapter outputs and run
-metadata are saved under `outputs/cloud_adapter_hrc_whu_pilot/`.
+The reference labels come from a single reviewer, both splits contain only Hurricane
+Helene and Brazil Flooding, and there are 15 test patches. See the main README for
+results and caveats.

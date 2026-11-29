@@ -6,6 +6,7 @@ maxar-open-data/
 **/*.tif
 **/*.gpkg
 /outputs/reviewed_eval_set/
+/outputs/engineered_features/
 # Heavy per-patch masks; the metrics CSV/JSON in these folders are tracked.
 /outputs/hot_reviewed_benchmark/**/*.npy
 /outputs/hot_reviewed_benchmark/**/*.png

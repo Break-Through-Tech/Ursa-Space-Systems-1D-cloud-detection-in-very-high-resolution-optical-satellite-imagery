@@ -4,3 +4,11 @@ Pillow
 torch>=2.1
 segmentation-models-pytorch>=0.3.3
 huggingface_hub>=0.20
+scipy
+pandas
+rasterio
+scikit-image
+matplotlib
+
+# Only for the label-review tool and getcollection.py: ipywidgets, geopandas, pystac-client
+# Cloud-Adapter needs its own environment (see the Cloud-Adapter notebook).
