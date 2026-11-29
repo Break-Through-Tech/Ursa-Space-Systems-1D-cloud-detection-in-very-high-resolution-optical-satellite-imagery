@@ -120,7 +120,7 @@ There are no ground-truth cloud masks for this imagery. The team created referen
 
 ### Preprocessing
 
-The source imagery was downsampled to 10% resolution using bilinear resampling. RGB values were normalized to [0, 1] with percentile winsorization. NIR was percentile-normalized, and NDVI was derived from NIR and red. Pixels marked invalid by the imagery mask were excluded. Feature derivation is in [`notebooks/Ursa_Space_1D.ipynb`](notebooks/Ursa_Space_1D.ipynb), and the analysis is in [`notebooks/EDA.ipynb`](notebooks/EDA.ipynb).
+The source imagery was downsampled to 10% resolution using bilinear resampling. RGB values were normalized to [0, 1] with percentile winsorization. NIR was percentile-normalized, and NDVI was derived from NIR and red. Pixels marked invalid by the imagery mask were excluded. Feature derivation is in [`notebooks/archive/Ursa_Space_1D.ipynb`](notebooks/archive/Ursa_Space_1D.ipynb), and the analysis is in [`notebooks/archive/EDA.ipynb`](notebooks/archive/EDA.ipynb).
 
 ### EDA summary
 

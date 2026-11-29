@@ -10,5 +10,5 @@ rasterio
 scikit-image
 matplotlib
 
-# Only for the label-review tool and getcollection.py: ipywidgets, geopandas, pystac-client
+# Only for the label-review tool (Review_Cloud_Labels.ipynb): ipywidgets
 # Cloud-Adapter needs its own environment (see the Cloud-Adapter notebook).

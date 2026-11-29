@@ -2,7 +2,7 @@
 maxar-open-data/
 .DS_Store
 
-# Raw satellite imagery/masks are stored on shared Drive, not in git — see data/README.md
+# Raw satellite imagery/masks are not stored in git — see data/README.md
 **/*.tif
 **/*.gpkg
 /outputs/reviewed_eval_set/

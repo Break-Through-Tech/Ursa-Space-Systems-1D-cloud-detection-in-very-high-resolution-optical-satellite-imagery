@@ -1,0 +1,31 @@
+# Archive
+
+Earlier working notebooks and notes, kept unchanged for the record. They are not part of
+the submission path. The final work is in [`Data_and_Reference_Set.ipynb`](../Data_and_Reference_Set.ipynb)
+(data and labeling) and [`Final_Benchmark.ipynb`](../Final_Benchmark.ipynb) (results), with the
+code in [`../pipeline/`](../pipeline/).
+
+These notebooks were written for Google Colab and read data from a team Google Drive, so
+they cannot be re-run from this repository. Their saved outputs are preserved.
+
+Credit below comes from the git history and from the notebooks' own headings. Check it
+against what each teammate actually did.
+
+| File | Contents | Added by (git) | Where it lives now |
+|---|---|---|---|
+| `Ursa_Space_1D.ipynb` | Week 2 NoData cropping, winsorization and HSV cloud rule; Task 3 baseline models; Task 4 engineered features; Task 5 EDA; Milestone 2 evaluation-set rules ("Task #2 by Aqila"); the shared pipeline skeleton; Otsu HSV; dark-channel prior | Aqila Nasiry (first commit, 23 Sep), then team consolidation | `pipeline/` (base interface, HSV, Otsu, DCP, shared scoring); `pipeline/engineered_features.py` (Task 4 feature code); the EDA in section 7 of the data notebook |
+| `EDA.ipynb` | Exploratory analysis of the seven engineered features on the nine Helene tiles | Samanvitha Paderthi (1 Oct) | Section 7 of `Data_and_Reference_Set.ipynb`, copied unchanged. The cells are identical to those in `Ursa_Space_1D.ipynb` |
+| `Zahraa_HOT_Baseline.ipynb` | HOT-style haze score (blue - 0.5 x red) prototype and exploratory thresholds | Zahraa Al-Naami (27 Oct) | The HOT formula and parameters in `pipeline/methods/hot.py`, with a dev-selected threshold |
+| `Nov2StatusCheck.md` | Working notes from the 2 Nov status check: label review, leakage-safe split, preprocessing and model-selection recommendations | n/a | Reflected in the dev/test split and the shared evaluation code |
+
+Within `Ursa_Space_1D.ipynb`, the Otsu method also appears in Harshita Kumari's
+"OTSU and HSV tests" branch (PR #19), and the dark-channel prior was developed on the
+`feat/dark-channel-prior` branch.
+
+## Not carried into the benchmark
+
+`Ursa_Space_1D.ipynb` Parts 4 to 9 train a Random Forest on per-pixel features from one tile
+and plot its feature importances. Its labels are the brightness/saturation heuristic, which
+is computed from features the model is given (the notebook reports F1 1.0000), so it was
+not compared against the reviewed reference labels. The notebook's text also mentions an
+XGBoost model, but no XGBoost code was run.

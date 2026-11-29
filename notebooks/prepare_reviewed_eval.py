@@ -16,6 +16,16 @@ from PIL import Image
 
 LABEL_VALUES = {0, 1, 255}
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _repo_relative(path: Path) -> str:
+    """Repo-relative path, so dataset_info.json does not record a personal absolute path."""
+    try:
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.name
+
 
 def prepare_reviewed_eval(
     review_root: str | Path,
@@ -188,7 +198,7 @@ def prepare_reviewed_eval(
         writer.writerows(split_rows)
 
     split_info = {
-        "source": str(review_root),
+        "source": _repo_relative(review_root),
         "seed": seed,
         "test_fraction_per_event": test_fraction,
         "split_group": "event_id + tile_id",

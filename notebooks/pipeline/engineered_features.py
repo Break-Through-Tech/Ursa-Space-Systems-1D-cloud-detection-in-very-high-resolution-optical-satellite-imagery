@@ -5,7 +5,7 @@ the earlier exploration pipeline (10% bilinear downsampling, percentile
 winsorization, NIR and an NDVI-style index), separate from the reviewed-patch
 benchmark.
 
-``process_tile`` is the Task 4 function from ``Ursa_Space_1D.ipynb``, unchanged
+``process_tile`` is the Task 4 function from ``archive/Ursa_Space_1D.ipynb``, unchanged
 except that the two input files are located by pattern instead of a fixed name
 (downloaded copies are named ``<catalog>-visual.tif``, but some shared copies carry
 an extra letter, as in ``<catalog>i-visual.tif``). The driver ``build_features``

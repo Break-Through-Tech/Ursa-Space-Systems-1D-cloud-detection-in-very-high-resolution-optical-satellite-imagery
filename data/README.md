@@ -1,22 +1,25 @@
 # Data
 
 Raw satellite tiles are not stored in this repo (they're large binary `.tif`/`.gpkg`
-files) — instead they live in two places:
+files). Get them with the download script, or from the team Drive folder if you have
+access:
 
-- **Shared Drive folder:** https://drive.google.com/drive/folders/1NDecVVRKXe07abG5RTNFLwYXUM-ng-Dg?usp=sharing
-- **Regenerate locally:** run [`download_tiles.py`](../download_tiles.py). By default
-  it downloads the Hurricane Helene and Brazil Flooding tiles (all four asset types,
-  roughly 1.8 GB), which are the events used in this project. It reads the tile list
-  from the public `opengeos/maxar-open-data` catalog and downloads the files from
-  Maxar's public S3 bucket, so the Drive copy and a fresh download are identical.
-  Files that are already present and complete are skipped, including Drive copies
-  whose names carry an extra letter (such as `1030010105AA2600i-visual.tif`).
+- **Download script (recommended):** run [`download_tiles.py`](../download_tiles.py). By
+  default it downloads the Hurricane Helene and Brazil Flooding tiles (all four asset
+  types, roughly 1.8 GB), which are the events used in this project. It reads the tile
+  list from the public `opengeos/maxar-open-data` catalog and downloads the files from
+  Maxar's public S3 bucket, so it needs no account or Drive access. Files that are
+  already present and complete are skipped, including copies whose names carry an extra
+  letter (such as `1030010105AA2600i-visual.tif`).
 
   ```bash
   python download_tiles.py --dry-run     # list files and sizes only
   python download_tiles.py --event HurricaneHelene-Oct24 --assets visual ms_analytic
   python download_tiles.py --event Marshall-Fire-21-Update
   ```
+
+- **Team Drive folder (optional, team members only):** https://drive.google.com/drive/folders/1NDecVVRKXe07abG5RTNFLwYXUM-ng-Dg?usp=sharing
+  holds the same files, so a fresh download and the Drive copy are identical.
 
 Currently covers:
 
