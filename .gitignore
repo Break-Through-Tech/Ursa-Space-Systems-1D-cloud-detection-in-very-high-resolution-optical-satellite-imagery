@@ -6,9 +6,14 @@ maxar-open-data/
 **/*.tif
 **/*.gpkg
 /outputs/reviewed_eval_set/
-/outputs/hot_reviewed_benchmark/
-/outputs/pretrained_cloud_benchmark/
+# Heavy per-patch masks; the metrics CSV/JSON in these folders are tracked.
+/outputs/hot_reviewed_benchmark/**/*.npy
+/outputs/hot_reviewed_benchmark/**/*.png
+/outputs/pretrained_cloud_benchmark/**/*.npy
+/outputs/pretrained_cloud_benchmark/**/*.png
 /outputs/cloud_adapter_hrc_whu_pilot/
+# Duplicate of the HSV rows in hot_reviewed_benchmark; untracked.
+/outputs/hsv_otsu_reviewed_benchmark/
 # Raw .npy masks are large; the 0/1 mask PNGs hold the same data.
 /outputs/cloud_adapter_benchmark/**/*.npy
 

@@ -1,0 +1,39 @@
+{
+  "method": "segformer_cloudsen12plus_mit_b4_rgb",
+  "split": "dev",
+  "label_status": "human_reviewed_single_reviewer",
+  "aggregation": "pooled_pixels",
+  "n_images": 30,
+  "model_id": "Burdenthrive/cloud-detection-segformer-mit_b4-RGB",
+  "model_revision": "4e2d31d9b36d196d6e6f91ba5b4d68763853bf17",
+  "device": "mps",
+  "tp": 3605181,
+  "fp": 914798,
+  "fn": 64336,
+  "tn": 26317775,
+  "n_scored": 30902090,
+  "precision": 0.7976101216399457,
+  "recall": 0.9824674473507004,
+  "f1": 0.8804402615252513,
+  "iou": 0.7864165093367275,
+  "class_names": [
+    "clear",
+    "thick_cloud",
+    "thin_cloud",
+    "cloud_shadow"
+  ],
+  "cloud_classes": [
+    "thick_cloud",
+    "thin_cloud"
+  ],
+  "cloud_probability_threshold": 0.5,
+  "input_channels": [
+    "red",
+    "green",
+    "blue"
+  ],
+  "input_normalization": "uint8 RGB divided by 255, no rescaling",
+  "window_size": 512,
+  "source_dataset": "CloudSEN12Plus Sentinel-2 RGB",
+  "license": "MIT"
+}

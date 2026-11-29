@@ -1,0 +1,2 @@
+method,split,label_status,aggregation,n_images,model_id,model_revision,device,tp,fp,fn,tn,n_scored,precision,recall,f1,iou
+segformer_cloudsen12plus_mit_b4_rgb,dev,human_reviewed_single_reviewer,pooled_pixels,30,Burdenthrive/cloud-detection-segformer-mit_b4-RGB,4e2d31d9b36d196d6e6f91ba5b4d68763853bf17,mps,3605181,914798,64336,26317775,30902090,0.7976101216399457,0.9824674473507004,0.8804402615252513,0.7864165093367275
