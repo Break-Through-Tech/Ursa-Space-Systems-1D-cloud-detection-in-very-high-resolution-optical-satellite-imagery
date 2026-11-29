@@ -102,7 +102,7 @@ The full brief is in [`Challenge-Project-Overview.md`](Challenge-Project-Overvie
 - **Events used:**
   - Hurricane Helene, Oct 2024 (9 tiles)
   - Brazil Flooding, May 2024 (6 tiles; reported to be cloud-free)
-  - Marshall Fire (15 tiles; no multispectral asset)
+  - Marshall Fire (15 tiles in the catalog; no multispectral asset, and the one tile we downloaded has a single grayscale band instead of RGB, so it was not used)
 
 ### Reference labels
 
@@ -171,7 +171,7 @@ We first evaluated a [SegFormer mit_b4 RGB](https://huggingface.co/Burdenthrive/
 | Dark-channel prior | 0.930 | 0.927 | 0.929 | 0.867 | 0.950 |
 | HOT RGB | 0.820 | 0.899 | 0.858 | 0.751 | 0.943 |
 
-Every method was scored on the same 15 test patches with the same code. Cloud-Adapter ran on a Colab GPU at about 1.6 s per patch. Per-patch metrics, masks and comparison images are in `outputs/cloud_adapter_benchmark/`, `outputs/dark_channel_benchmark/` and `outputs/hot_reviewed_benchmark/`.
+Every method was scored on the same 15 test patches with the same code. Cloud-Adapter ran on a Colab GPU at about 1.6 s per patch. The table, per-event results, false-positive rate on the cloud-free Brazil patches and runtime per patch are produced by [`notebooks/Final_Benchmark.ipynb`](notebooks/Final_Benchmark.ipynb) and saved to `outputs/benchmark_summary.csv`; its error-analysis section walks through the failure cases. Per-patch metrics, masks and comparison images are in `outputs/cloud_adapter_benchmark/`, `outputs/dark_channel_benchmark/` and `outputs/hot_reviewed_benchmark/`.
 
 ### Supporting comparisons (same test split)
 
@@ -185,7 +185,7 @@ Every method was scored on the same 15 test patches with the same code. Cloud-Ad
 
 - **Cloud-Adapter is the strongest and most consistent method.** It scored F1 0.969 on dev and 0.965 on test without any tuning.
 - **DCP is a strong classical option.** It comes within about 0.04 F1 of Cloud-Adapter on test, needs no GPU or model download, and only dropped slightly from dev to test (0.950 → 0.929).
-- **HOT does not hold up on test.** Its F1 fell from 0.943 on dev to 0.858 on test. On one cloud-free test patch it marked about 27% of the pixels as cloud, which suggests bright clear surfaces trigger the haze index.
+- **HOT does not hold up on test.** Its F1 fell from 0.943 on dev to 0.858 on test. On one cloud-free test patch (a storm-damaged coastal town with light roofs and sand) it marked about 27% of the pixels as cloud. That patch accounts for about 79% of HOT's test false positives, so bright clear surfaces trigger the haze index.
 - **SegFormer matched Cloud-Adapter on test but not on dev.** On dev it over-predicted cloud badly (F1 0.880, precision 0.80). That inconsistency is another reason to prefer Cloud-Adapter.
 - **Sparse cloud is the hardest case, even for Cloud-Adapter.** On dev patches with under 1% cloud, its F1 ranges from 0.005 to 0.56. On test it missed one small cloud entirely (about 5,200 pixels). On cloud-free patches it flags up to about 0.9% of pixels as cloud.
 - **Otsu thresholding performs poorly on patches with little or no cloud**, because it always splits the image into two classes.
@@ -195,6 +195,9 @@ Every method was scored on the same 15 test patches with the same code. Cloud-Ad
 - Each patch's labels come from a single reviewer, so inter-reviewer agreement is unknown.
 - Both splits contain only Hurricane Helene and Brazil Flooding, so cross-event generalization has not been tested.
 - 15 test patches is a small sample.
+- **No smoke testing.** The only smoke event we had, Marshall Fire, has no usable RGB imagery (the tile we downloaded is single-band grayscale), so it was not labeled and we cannot say how any method handles smoke.
+- **Bright-surface evidence is limited.** It comes from three cloud-free test patches (two Brazil, one Helene), found by inspecting errors, not from a purpose-built stress set.
+- Runtimes per patch were measured on different hardware (Colab GPU for Cloud-Adapter, Apple MPS for SegFormer, CPU for the classical methods), so compare them only roughly.
 - HRC_WHU is closer to Maxar's resolution than Sentinel-2, but it is still Google Earth imagery rather than the same sensor.
 
 ---
@@ -202,11 +205,11 @@ Every method was scored on the same 15 test patches with the same code. Cloud-Ad
 ## 🚀 **Next Steps**
 
 - Wrap Cloud-Adapter as a `CloudDetector` in the shared pipeline ([#22](https://github.com/Break-Through-Tech/Ursa-Space-Systems-1D-cloud-detection-in-very-high-resolution-optical-satellite-imagery/issues/22)).
-- Build a qualitative error analysis of the sparse-cloud and cloud-free failures above.
-- Strengthen the reference labels with a second reviewer and a stress set of smoke and bright surfaces ([#20](https://github.com/Break-Through-Tech/Ursa-Space-Systems-1D-cloud-detection-in-very-high-resolution-optical-satellite-imagery/issues/20)).
-- Combine all methods into one benchmark table and a final notebook ([#23](https://github.com/Break-Through-Tech/Ursa-Space-Systems-1D-cloud-detection-in-very-high-resolution-optical-satellite-imagery/issues/23), [#25](https://github.com/Break-Through-Tech/Ursa-Space-Systems-1D-cloud-detection-in-very-high-resolution-optical-satellite-imagery/issues/25)).
+- Strengthen the reference labels with a second reviewer ([#20](https://github.com/Break-Through-Tech/Ursa-Space-Systems-1D-cloud-detection-in-very-high-resolution-optical-satellite-imagery/issues/20)). Faint-cloud errors in particular may partly reflect label disagreement.
+- Build a stress set of smoke and bright surfaces and score every method on it. This needs a new event with RGB imagery, because Marshall Fire is grayscale. The benchmark cell in `Final_Benchmark.ipynb` already adds stress-set rows if results are saved to `outputs/stress_set/metrics_per_image.csv`.
+- Look into why SegFormer and Cloud-Adapter over-predict near real cloud on the two cloudy Helene test patches.
 - Possible stretch goals:
-  - test generalization across events, such as Marshall Fire smoke;
+  - test generalization across events, for example a smoke event with RGB imagery;
   - run an NIR ablation;
   - fine-tune a small U-Net;
   - build a cloud-cover percentage / "usable imagery" filter.

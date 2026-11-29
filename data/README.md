@@ -21,6 +21,13 @@ Available assets vary by event. The downloader skips assets that are not
 provided by the catalog; Marshall Fire tiles have `visual`, `pan_analytic`, and
 `data-mask` assets.
 
+**Marshall Fire imagery is not RGB.** The one Marshall Fire tile downloaded so far
+(`031131113030`) has a `visual.tif` with a single grayscale band (`uint8`, 0.3 m),
+unlike the 3-band RGB `visual.tif` files for Helene and Brazil. The classical
+methods and the pretrained models in this benchmark need colour, so Marshall Fire
+was not used. The other 14 tiles in the catalog were not downloaded, so we have
+not checked whether they are also grayscale.
+
 ## Human-verified cloud reference labels
 
 The GeoPackage `data-mask` assets describe image footprints; they are not cloud
