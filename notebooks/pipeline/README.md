@@ -12,7 +12,7 @@ below run from the repository root.
 | `base.py` | `CloudDetector` interface: `predict(features, valid_mask)` returns a 0/1 mask |
 | `methods/` | The classical detectors: `hot.py`, `dark_channel.py`, `hsv_threshold.py`, `hsv_otsu.py` |
 | `evaluate_hsv.py` | Shared evaluation code used by every runner: patch loading, scoring (`score_prediction`, `metrics_from_counts`), comparison images. Also runs the two HSV methods |
-| `evaluate_hot.py` | Runs HOT, fixed HSV and Otsu HSV on dev and test |
+| `evaluate_hot.py` | Runs HOT, fixed HSV and Otsu HSV on dev and test. With `--calibrate`, runs the fitted clear-sky-line HOT variant instead |
 | `evaluate_dark_channel.py` | Dark-channel prior: dev sweep, then one frozen test run |
 | `evaluate_pretrained_cloud.py` | SegFormer (CloudSEN12Plus) |
 | `evaluate_cloud_adapter_pilot.py` | Cloud-Adapter (HRC_WHU). The filename keeps its original "pilot" name; it now runs the full benchmark |
@@ -44,6 +44,21 @@ PYTHONPATH=notebooks python -m pipeline.evaluate_hot \
   --eval-root outputs/reviewed_eval_set \
   --out-root outputs/hot_reviewed_benchmark \
   --label-status human_reviewed_single_reviewer
+```
+
+**HOT with a fitted clear-sky line.** HOT's haze score is the distance from the clear-sky line in
+red-blue space. This variant fits that line (blue = slope x red + intercept) to reviewed-clear dev
+pixels, up to 10,000 per patch with seed 42, instead of fixing it at slope 0.5 and intercept 0. The
+threshold is then selected on dev as above. The fit is slope 0.756, intercept 0.034, threshold 0.075.
+The recipe is from Zahraa Al-Naami's calibration notebook
+([`archive/Copy_of_Zahraa_HOT_Baseline_ready.ipynb`](../archive/Copy_of_Zahraa_HOT_Baseline_ready.ipynb)).
+It writes a method named `hot_rgb_fitted` and records the fit in `dev/calibration.json`.
+
+```bash
+PYTHONPATH=notebooks python -m pipeline.evaluate_hot \
+  --eval-root outputs/reviewed_eval_set \
+  --out-root outputs/hot_fitted_benchmark \
+  --calibrate
 ```
 
 **Dark-channel prior.** This runner has no command-line entry point; call the functions.

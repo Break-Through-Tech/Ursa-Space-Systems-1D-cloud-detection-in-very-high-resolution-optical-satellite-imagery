@@ -1,0 +1,7 @@
+{
+  "threshold": 0.075,
+  "slope": 0.7563714964169851,
+  "intercept": 0.034382584267655995,
+  "selected_on": "dev pooled-pixel F1",
+  "label_status": "human_reviewed_single_reviewer"
+}

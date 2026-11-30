@@ -12,6 +12,8 @@ maxar-open-data/
 /outputs/hot_reviewed_benchmark/**/*.png
 /outputs/pretrained_cloud_benchmark/**/*.npy
 /outputs/pretrained_cloud_benchmark/**/*.png
+/outputs/hot_fitted_benchmark/**/*.npy
+/outputs/hot_fitted_benchmark/**/*.png
 /outputs/cloud_adapter_hrc_whu_pilot/
 # Duplicate of the HSV rows in hot_reviewed_benchmark; untracked.
 /outputs/hsv_otsu_reviewed_benchmark/

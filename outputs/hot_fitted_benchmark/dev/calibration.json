@@ -1,0 +1,8 @@
+{
+  "slope": 0.7563714964169851,
+  "intercept": 0.034382584267655995,
+  "fit_pixels": 290001,
+  "max_pixels_per_patch": 10000,
+  "seed": 42,
+  "fit_on": "dev reviewed-clear pixels (label 0)"
+}

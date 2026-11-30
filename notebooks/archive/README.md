@@ -14,8 +14,9 @@ against what each teammate actually did.
 | File | Contents | Added by (git) | Where it lives now |
 |---|---|---|---|
 | `Ursa_Space_1D.ipynb` | Week 2 NoData cropping, winsorization and HSV cloud rule; Task 3 baseline models; Task 4 engineered features; Task 5 EDA; Milestone 2 evaluation-set rules ("Task #2 by Aqila"); the shared pipeline skeleton; Otsu HSV; dark-channel prior | Aqila Nasiry (first commit, 23 Sep), then team consolidation | `pipeline/` (base interface, HSV, Otsu, DCP, shared scoring); `pipeline/engineered_features.py` (Task 4 feature code); the EDA in section 7 of the data notebook |
-| `EDA.ipynb` | Exploratory analysis of the seven engineered features on the nine Helene tiles | Samanvitha Paderthi (1 Oct) | Section 7 of `Data_and_Reference_Set.ipynb`, copied unchanged. The cells are identical to those in `Ursa_Space_1D.ipynb` |
+| `EDA.ipynb` | Exploratory analysis of the seven engineered features on the nine Helene tiles | Samanvitha Paderthi (1 Oct) | Section 7 of `Data_and_Reference_Set.ipynb`, copied unchanged. The same cells are in `Ursa_Space_1D.ipynb`, where they were first uploaded by Lisa Wilder (30 Sep) because of Colab upload trouble. The EDA is Samanvitha's work |
 | `Zahraa_HOT_Baseline.ipynb` | HOT-style haze score (blue - 0.5 x red) prototype and exploratory thresholds | Zahraa Al-Naami (27 Oct) | The HOT formula and parameters in `pipeline/methods/hot.py`, with a dev-selected threshold |
+| `Copy_of_Zahraa_HOT_Baseline_ready.ipynb` | The same notebook extended with a fitted HOT calibration: a clear-sky line fitted on dev reviewed-clear pixels, a dev threshold sweep, and test results | Zahraa Al-Naami (8 Nov, branch `zahraa-hot-baseline`) | `pipeline/evaluate_hot.py --calibrate`, the supporting row "HOT (clear-sky line fit)" in `Final_Benchmark.ipynb`, and `outputs/hot_fitted_benchmark/` |
 | `Nov2StatusCheck.md` | Working notes from the 2 Nov status check: label review, leakage-safe split, preprocessing and model-selection recommendations | n/a | Reflected in the dev/test split and the shared evaluation code |
 
 Within `Ursa_Space_1D.ipynb`, the Otsu method also appears in Harshita Kumari's

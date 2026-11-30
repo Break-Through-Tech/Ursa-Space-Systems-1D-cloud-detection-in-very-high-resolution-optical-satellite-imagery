@@ -10,12 +10,12 @@ Break Through Tech AI Studio, Fall 2026 · Host company: Ursa Space Systems
 
 | Name                | GitHub Handle       | Contribution |
 |---------------------|---------------------|--------------|
-| Lisa Wilder         | @Wilder407          | TBD          |
-| Aqila Nasiry        | @Devcode5           | TBD          |
-| Samanvitha Paderthi | @samanvithapaderthi | TBD          |
-| Harshita Kumari     | @hk10877            | TBD          |
-| Justin Vu           | @justincvu          | TBD          |
-| Star Vann           | @starieeee          | TBD          |
+| Lisa Wilder         | @Wilder407          | Built the data pipeline: tile download, the label-review tool, the 45 human-reviewed reference patches and the tile-grouped dev/test split. Implemented the dark-channel prior baseline, ran the HSV/Otsu and Cloud-Adapter (Colab GPU) benchmarks, and assembled the final benchmark notebook, error analysis and reproducibility cleanup.          |
+| Aqila Nasiry        | @Devcode5           | To be verified: Week 2 NoData cropping, winsorization and HSV preprocessing (`Ursa_Space_1D.ipynb`); Task 3: band selection, feature extraction, scaling and encoding (`Ursa_Space_1D.ipynb`); created the first evaluation-set chips and the labeling and scoring rules (issue #12); assigned to strengthen the reference labels with a second reviewer and a stress set (#20, open).          |
+| Samanvitha Paderthi | @samanvithapaderthi | To be verified: exploratory data analysis of the engineered features (`EDA.ipynb`, Task 5): distributions, correlations and cloud-like pixel exploration; assigned the qualitative comparison figure (#17, closed) and the results writeup (#24, open).          |
+| Harshita Kumari     | @hk10877            | To be verified: Task 4 feature engineering: the NIR and NDVI features and the 7-channel engineered feature set (`Ursa_Space_1D.ipynb`); implemented the HSV brightness/saturation threshold and Otsu baselines (issue #14, PR #19); set up the Task 1-5 tracking issues; assigned to plug the pretrained model into the shared pipeline (#22, open).          |
+| Justin Vu           | @justincvu          | To be verified: defined the evaluation protocol (issue #11, `Evaluation_Protocol.pdf`); assigned the slide deck with Zahraa (#26, open), with nothing in the repo yet.          |
+| Star Vann           | @starieeee          | To be verified: assigned the shared pipeline skeleton (issue #13, closed; the pipeline cells are in `Ursa_Space_1D.ipynb`) and the final benchmark notebook (#25, open). The only commit under this name is a README edit, so the contribution needs confirming.          |
 | Zahraa Al-Naami     | @alnaamizahraa      | Implemented and calibrated the HOT cloud detection baseline; evaluated performance against reviewed masks and documented results and limitations.          |
 
 ---
@@ -178,6 +178,7 @@ Every method was scored on the same 15 test patches with the same code. Cloud-Ad
 | Method | Precision | Recall | F1 | IoU |
 |---|---:|---:|---:|---:|
 | SegFormer (CloudSEN12Plus, set aside) | 0.941 | 0.985 | 0.963 | 0.928 |
+| HOT, clear-sky line fit | 0.876 | 0.866 | 0.871 | 0.772 |
 | HSV fixed | 0.862 | 0.701 | 0.773 | 0.630 |
 | HSV Otsu | 0.334 | 0.781 | 0.467 | 0.305 |
 

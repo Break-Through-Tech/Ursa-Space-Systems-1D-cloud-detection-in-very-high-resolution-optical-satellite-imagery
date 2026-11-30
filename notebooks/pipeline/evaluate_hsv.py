@@ -168,6 +168,8 @@ def evaluate(
     hot_threshold=0.20,
     hot_slope=0.5,
     hot_intercept=0.0,
+    method_names=None,
+    hot_name=None,
 ):
     if split not in {"dev", "test"}:
         raise ValueError("split must be dev or test")
@@ -203,6 +205,12 @@ def evaluate(
             intercept=hot_intercept,
         ),
     ]
+    if hot_name:
+        methods[2].name = hot_name
+    if method_names is not None:
+        methods = [method for method in methods if method.name in method_names]
+        if not methods:
+            raise ValueError("method_names matched no method")
     rows = []
 
     for image_path in images:
