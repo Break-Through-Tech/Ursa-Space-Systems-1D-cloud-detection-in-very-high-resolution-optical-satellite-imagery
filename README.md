@@ -16,7 +16,7 @@ Break Through Tech AI Studio, Fall 2026 · Host company: Ursa Space Systems
 | Harshita Kumari     | @hk10877            | TBD          |
 | Justin Vu           | @justincvu          | TBD          |
 | Star Vann           | @starieeee          | TBD          |
-| Zahraa Al-Naami     | @alnaamizahraa      | TBD          |
+| Zahraa Al-Naami     | @alnaamizahraa      | Implemented and calibrated the HOT cloud detection baseline; evaluated performance against reviewed masks and documented results and limitations.          |
 
 ---
 
