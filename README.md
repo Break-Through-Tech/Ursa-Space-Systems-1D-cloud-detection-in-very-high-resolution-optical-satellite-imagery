@@ -190,6 +190,25 @@ Every method was scored on the same 15 test patches with the same code. Cloud-Ad
 - **SegFormer matched Cloud-Adapter on test but not on dev.** On dev it over-predicted cloud badly (F1 0.880, precision 0.80). That inconsistency is another reason to prefer Cloud-Adapter.
 - **Sparse cloud is the hardest case, even for Cloud-Adapter.** On dev patches with under 1% cloud, its F1 ranges from 0.005 to 0.56. On test it missed one small cloud entirely (about 5,200 pixels). On cloud-free patches it flags up to about 0.9% of pixels as cloud.
 - **Otsu thresholding performs poorly on patches with little or no cloud**, because it always splits the image into two classes.
+  
+### Discussion
+
+Based on our evaluation, Cloud-Adapter was the most effective method for detecting clouds in very-high-resolution RGB satellite imagery, achieving a test F1 score of 0.965 and an IoU of 0.932. Its consistent performance across the development and test sets suggests that pretrained deep learning models can be effective on VHR imagery without additional fine-tuning. Its training dataset also has a spatial resolution closer to Maxar imagery than the dataset used to train SegFormer.
+
+One of the most interesting findings was that the Dark-Channel Prior performed competitively despite being a classical image-processing method. With a test F1 score of 0.929, it performed within 3.6 percentage points of Cloud-Adapter without requiring learned model weights or a GPU. This makes DCP a promising alternative when computational resources are limited.
+
+The results also highlight the limitations of relying on spectral intensity alone. HOT struggled to distinguish bright non-cloud surfaces, such as rooftops and sand, from actual clouds. Similarly, HSV thresholding was sensitive to variations in brightness and cloud coverage. These errors demonstrate why brightness alone is not sufficient for reliable cloud detection.
+
+Although Cloud-Adapter achieved the highest overall F1 score, detecting small and faint clouds remained challenging. Pooled evaluation metrics can conceal poor performance on images with sparse cloud coverage because larger cloud regions contribute more heavily to the overall results. This highlights the importance of evaluating individual predictions alongside aggregate performance metrics.
+
+For Ursa Space Systems, both false positives and false negatives have practical consequences. False positives can cause usable ground imagery to be unnecessarily excluded, while false negatives can allow cloud-contaminated regions to affect downstream applications such as environmental monitoring, disaster assessment, and ground-feature detection.
+
+### Recommendation
+
+Based on the current benchmark, we recommend Cloud-Adapter as the primary method when cloud segmentation performance is the main priority. DCP provides a competitive lightweight alternative when computational resources or deployment requirements are more restrictive.
+
+Before operational deployment, further evaluation should include a larger and more diverse reference dataset, independent label reviewers, and dedicated testing on sparse clouds, smoke, and bright non-cloud surfaces.
+
 
 ### Caveats
 
